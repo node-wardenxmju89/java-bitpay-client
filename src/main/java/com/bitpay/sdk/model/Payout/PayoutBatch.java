@@ -29,10 +29,13 @@ public class PayoutBatch {
     private String _currency = "";
     private Long _effectiveDate;
     private List<PayoutInstruction> _instructions = Collections.emptyList();
+    private PayoutInstruction _exchangeRates;
+    private String _ledgerCurrency = "";
 
     private String _reference = "";
     private String _notificationEmail = "";
-    private String _notificationUrl = "";
+    private String _notificationURL = "";
+    private String _redirectUrl = "";
     private String _pricingMethod = MethodVwap24;
 
     private String _id;
@@ -54,7 +57,7 @@ public class PayoutBatch {
         _amount = 0.0;
         _currency = "USD";
         _notificationEmail = "";
-        _notificationUrl = "";
+        _notificationURL = "";
         _pricingMethod = MethodVwap24;
     }
 
@@ -64,11 +67,21 @@ public class PayoutBatch {
      * @param currency      The three digit currency string for the PayoutBatch to use.
      * @param effectiveDate Date when request is effective. Note that the time of day will automatically be set to 09:00:00.000 UTC time for the given day. Only requests submitted before 09:00:00.000 UTC are guaranteed to be processed on the same day.
      * @param instructions  Payout instructions.
+     * @param ledgerCurrency Ledger currency code set for the payout request
+     *                       (ISO4217 3-character currency code), it indicates on
+     *                       which ledger the payoutrequest will be recorded. If not
+     *                       provided in the request, this parameter will be set by
+     *                       default to the active ledger currency on your
+     *                       account,e.g. your settlement currency. Supported ledger
+     *                       currency codes for payout requestsare EUR, USD, GBP,
+     *                       CAD, NZD, AUD, ZAR, JPY, BTC, BCH, GUSD, USDC, PAX,XRP,
+     *                       BUSD, DOGE,ETH, WBTC, DAI
      */
-    public PayoutBatch(String currency, long effectiveDate, List<PayoutInstruction> instructions) {
+    public PayoutBatch(String currency, Long effectiveDate, List<PayoutInstruction> instructions, String ledgerCurrency) {
         this._currency = currency;
         this._effectiveDate = effectiveDate;
         this._instructions = instructions;
+        this._ledgerCurrency = ledgerCurrency;
         _computeAndSetAmount();
     }
 
@@ -132,21 +145,34 @@ public class PayoutBatch {
 
     @JsonProperty("currency")
     public void setCurrency(String currency) throws BitPayException {
-        if (!Currency.isValid(_currency))
+        if (!Currency.isValid(currency))
             throw new BitPayException(null, "Error: currency code must be a type of Model.Currency");
 
         this._currency = currency;
     }
+    
+    @JsonProperty("ledgerCurrency")
+    public String getLedgerCurrency() {
+        return _ledgerCurrency;
+    }
+
+    @JsonProperty("ledgerCurrency")
+    public void setLedgerCurrency(String ledgerCurrency) throws BitPayException {
+        if (!Currency.isValid(ledgerCurrency))
+            throw new BitPayException(null, "Error: currency code must be a type of Model.Currency");
+
+        this._ledgerCurrency = ledgerCurrency;
+    }
 
     @JsonProperty("effectiveDate")
     @JsonSerialize(using = DateSerializer.class)
-    public long getEffectiveDate() {
+    public Long getEffectiveDate() {
         return _effectiveDate;
     }
 
     @JsonProperty("effectiveDate")
     @JsonDeserialize(using = DateDeserializer.class)
-    public void setEffectiveDate(long effectiveDate) {
+    public void setEffectiveDate(Long effectiveDate) {
         this._effectiveDate = effectiveDate;
     }
 
@@ -189,12 +215,23 @@ public class PayoutBatch {
     @JsonProperty("notificationURL")
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public String getNotificationURL() {
-        return _notificationUrl;
+        return _notificationURL;
     }
 
     @JsonProperty("notificationURL")
-    public void setRedirectURL(String notificationUrl) {
-        this._notificationUrl = notificationUrl;
+    public void setNotificationURL(String notificationURL) {
+        this._notificationURL = notificationURL;
+    }
+    
+    @JsonProperty("redirectUrl")
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    public String getRedirectUrl() {
+        return _redirectUrl;
+    }
+
+    @JsonProperty("redirectUrl")
+    public void setRedirectUrl(String redirectUrl) {
+        this._redirectUrl = redirectUrl;
     }
 
     @JsonProperty("pricingMethod")
@@ -229,6 +266,17 @@ public class PayoutBatch {
     @JsonProperty("account")
     public void setAccount(String account) {
         this._account = account;
+    }
+    
+    @JsonProperty("exchangeRates")
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    public PayoutInstruction getExchangeRates() {
+        return _exchangeRates;
+    }
+
+    @JsonProperty("exchangeRates")
+    public void setExchangeRates(PayoutInstruction exchangeRates) {
+        this._exchangeRates = exchangeRates;
     }
 
     @JsonIgnore

@@ -12,7 +12,7 @@ public class PayoutException extends BitPayException {
     }
 
     private static String BuildMessage(String message) {
-        String BitPayMessage = "An unexpected error occurred while trying to manage the payout batch";
+        String BitPayMessage = "An unexpected error occurred while trying to manage the payout.";
         String BitPayCode = "BITPAY-PAYOUT-GENERIC";
 
         if (message.isEmpty() || !message.contains("BITPAY-")) {
